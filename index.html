@@ -1,0 +1,921 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Майстерня лідерства · діагностика</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f5f8fd;--card:#ffffff;--border:#e3e9f3;--text:#1a2236;--muted:#6b7689;
+  --accent:#2f6fed;--accent-dark:#1c4fc0;--accent-light:#eaf1ff;
+  --gold:#ffb930;--gold-light:#fff6e3;--green:#1fb978;--green-light:#e9fbf2;
+  --radius:18px;--shadow:0 10px 30px -12px rgba(31,55,110,.15);
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{background:linear-gradient(180deg,#eef3fc 0%,#f7faff 280px,#f5f8fd 100%);color:var(--text);font-family:'Manrope',system-ui,sans-serif;min-height:100vh}
+.app{max-width:980px;margin:0 auto;padding:20px 18px 60px}
+
+.topbar{display:flex;align-items:center;justify-content:space-between;padding:10px 4px 22px;flex-wrap:wrap;gap:10px}
+.logo{display:flex;align-items:center;gap:8px;font-weight:800;font-size:20px}
+.logo .go{color:var(--text)}.logo .slash{color:var(--gold)}.logo .teens{color:var(--accent)}
+.progress-wrap{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.dot{width:10px;height:10px;border-radius:50%;background:#d8e2f3;transition:.25s;cursor:pointer;border:none}
+.dot.active{background:var(--accent);width:26px;border-radius:6px}
+
+.slide{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow);
+  padding:34px 34px 30px;display:none;animation:fadeIn .35s ease}
+.slide.active{display:block}
+@keyframes fadeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+
+.eyebrow{display:inline-flex;align-items:center;gap:8px;background:var(--accent-light);color:var(--accent-dark);
+  font-weight:700;font-size:13px;padding:6px 14px;border-radius:100px;margin-bottom:14px}
+.eyebrow .num{background:var(--accent);color:#fff;width:20px;height:20px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:11px}
+h1{font-size:30px;margin:0 0 8px;line-height:1.15;font-weight:800}
+h2{font-size:24px;margin:0 0 10px;font-weight:800}
+.sub{color:var(--muted);font-size:16px;line-height:1.55;margin:0 0 18px;max-width:640px}
+.task-card{background:#fbfcff;border:1px solid var(--border);border-radius:16px;padding:22px;margin:18px 0}
+
+.btn{border:none;border-radius:12px;padding:13px 22px;font-weight:700;font-size:15px;cursor:pointer;font-family:inherit;transition:.15s;display:inline-flex;align-items:center;gap:8px}
+.btn-primary{background:var(--accent);color:#fff}.btn-primary:hover{background:var(--accent-dark)}
+.btn-ghost{background:var(--accent-light);color:var(--accent-dark)}.btn-ghost:hover{background:#dde9ff}
+.btn-outline{background:#fff;color:var(--text);border:1.5px solid var(--border)}.btn-outline:hover{border-color:var(--accent)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn-sm{padding:9px 14px;font-size:13px;border-radius:10px}
+.nav-row{display:flex;justify-content:space-between;align-items:center;margin-top:26px;gap:10px}
+
+input[type=text],textarea{width:100%;border:1.5px solid var(--border);border-radius:12px;padding:13px 15px;font-family:inherit;font-size:15px;color:var(--text);background:#fff}
+input[type=text]:focus,textarea:focus{outline:none;border-color:var(--accent)}
+.field{margin-bottom:16px}
+.field label{display:block;font-weight:700;font-size:14px;margin-bottom:7px}
+.age-pick{display:flex;flex-wrap:wrap;gap:8px}
+.age-chip{border:1.5px solid var(--border);background:#fff;border-radius:10px;padding:10px 0;width:54px;text-align:center;font-weight:700;cursor:pointer;transition:.15s}
+.age-chip.active{background:var(--accent);border-color:var(--accent);color:#fff}
+
+/* 1. REFLEX GAME */
+.reflex-stage{display:flex;flex-direction:column;align-items:center;gap:14px}
+.reflex-progress-track{width:100%;height:8px;background:#eef1f7;border-radius:8px;overflow:hidden}
+.reflex-progress-fill{height:100%;width:0%;background:linear-gradient(90deg,var(--accent),var(--accent-dark));border-radius:8px;transition:width .2s linear}
+.reflex-card{width:160px;height:160px;border-radius:28px;background:#fff;border:2px solid var(--border);display:flex;align-items:center;justify-content:center;
+  font-size:68px;transition:.12s;box-shadow:var(--shadow);cursor:pointer;user-select:none}
+.reflex-card.flash-good{border-color:var(--green);background:var(--green-light);transform:scale(1.06)}
+.reflex-card.flash-bad{border-color:#ef4d6b;background:#ffe9ec;transform:scale(.95)}
+.reflex-stats{display:flex;gap:18px;font-weight:700;font-size:13.5px;color:var(--muted)}
+.reflex-legend{display:flex;gap:18px;justify-content:center;font-size:13px;color:var(--muted);margin-top:4px;flex-wrap:wrap}
+.reflex-legend b{font-size:20px}
+
+/* 2. SUSPICIOUS TEXT HIGHLIGHTER */
+.sus-text{font-size:16px;line-height:2}
+.sus-span{cursor:pointer;padding:2px 3px;border-radius:5px;transition:.15s}
+.sus-span:hover{background:#eef1f7}
+.sus-span.marked{background:#fff1b8;box-shadow:0 0 0 1px #f0d99a inset}
+.sus-hint{margin-top:14px;font-size:13px;color:var(--muted)}
+
+/* 3. PRIORITY QUEUE */
+.queue-list{display:flex;flex-direction:column;gap:8px;min-height:54px;background:#f1f5fc;border-radius:12px;padding:10px;border:1.5px dashed #c9d6ee;margin-bottom:16px}
+.queue-empty{color:var(--muted);font-size:13px;padding:8px}
+.queue-item{display:flex;align-items:center;gap:10px;background:#fff;border:1px solid var(--border);border-radius:10px;padding:9px 12px;font-size:13.5px}
+.queue-num{width:22px;height:22px;border-radius:50%;background:var(--accent);color:#fff;font-weight:800;font-size:12px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.queue-remove{margin-left:auto;cursor:pointer;color:var(--muted);font-weight:800}
+.queue-pool{display:flex;flex-wrap:wrap;gap:8px}
+.queue-card{border:1.5px solid var(--border);background:#fff;border-radius:12px;padding:11px 15px;font-size:14px;font-weight:600;cursor:pointer}
+.queue-card:hover{border-color:var(--accent);background:var(--accent-light)}
+
+/* 4. MASHUP CREATIVITY */
+.mashup-round{text-align:center;font-weight:700;color:var(--muted);font-size:13px;margin-bottom:8px}
+.mashup-pair{display:flex;align-items:center;justify-content:center;gap:18px;font-size:50px;margin:6px 0 18px}
+.mashup-plus{font-size:24px;color:var(--muted)}
+
+/* 5. LEADERSHIP QUEST */
+.quest-card{background:#fff;border:1.5px solid var(--border);border-radius:18px;padding:28px 24px;text-align:center}
+.quest-step{font-size:12.5px;font-weight:700;color:var(--accent-dark);margin-bottom:10px;text-transform:uppercase;letter-spacing:.4px}
+.quest-emoji{font-size:48px;margin-bottom:10px}
+.quest-text{font-size:15.5px;line-height:1.6;margin-bottom:18px}
+.quest-choices{display:flex;flex-direction:column;gap:10px;text-align:left}
+.quest-choice{border:1.5px solid var(--border);background:#fff;border-radius:12px;padding:13px 16px;font-size:14px;font-weight:600;cursor:pointer}
+.quest-choice:hover{border-color:var(--accent);background:var(--accent-light)}
+
+/* 6. EMOTION WHEEL */
+.eq-msg-card{background:#fff;border:1.5px solid var(--border);border-radius:16px;padding:18px 20px;margin-bottom:16px;font-size:15px;font-weight:600;text-align:center}
+.wheel-wrap{position:relative;width:280px;height:280px;margin:0 auto}
+.wheel-center{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:96px;height:96px;border-radius:50%;background:var(--accent-light);
+  display:flex;align-items:center;justify-content:center;text-align:center;font-size:12px;font-weight:700;color:var(--accent-dark);padding:8px;z-index:1}
+#wheelOpts{position:absolute;inset:0}
+.wheel-opt{position:absolute;width:84px;height:58px;margin-left:-42px;margin-top:-29px;border-radius:14px;background:#fff;border:1.5px solid var(--border);
+  display:flex;align-items:center;justify-content:center;text-align:center;font-size:12.5px;font-weight:700;cursor:pointer;padding:4px;transition:.15s}
+.wheel-opt:hover{border-color:var(--accent)}
+.wheel-opt.sel{background:var(--accent);border-color:var(--accent);color:#fff;transform:scale(1.08)}
+
+/* 7. PITCH BUILDER */
+.phone-frame{max-width:300px;margin:0 auto;border:10px solid #1a2236;border-radius:34px;padding:14px;background:#0c1322;position:relative}
+.phone-notch{position:absolute;top:0;left:50%;transform:translateX(-50%);width:90px;height:18px;background:#1a2236;border-radius:0 0 14px 14px}
+.phone-screen{background:#fff;border-radius:20px;padding:16px 14px 14px;min-height:120px}
+.rec-dot{width:10px;height:10px;border-radius:50%;background:#ef4d6b;display:inline-block;margin-right:6px;animation:recPulse 1s infinite}
+.rec-dot.off{animation:none;opacity:.3}
+@keyframes recPulse{0%,100%{opacity:1}50%{opacity:.25}}
+.viewers{font-size:12px;color:var(--muted);font-weight:700}
+.pitch-preview{background:#f6f8fd;border:1.5px dashed #c9d6ee;border-radius:12px;padding:13px;font-size:13.5px;line-height:1.55;min-height:64px}
+.pitch-group{margin-top:18px}
+.pitch-label{font-weight:800;font-size:13.5px;margin-bottom:8px}
+.pitch-chip{display:block;width:100%;text-align:left;border:1.5px solid var(--border);background:#fff;border-radius:12px;padding:11px 14px;font-size:13.5px;margin-bottom:7px;cursor:pointer}
+.pitch-chip:hover{border-color:var(--accent)}
+.pitch-chip.sel{background:var(--accent-light);border-color:var(--accent);font-weight:700}
+.timer-row{display:flex;align-items:center;gap:14px;margin:16px 0;flex-wrap:wrap}
+.timer-display{font-size:26px;font-weight:800;background:var(--accent-light);color:var(--accent-dark);padding:8px 18px;border-radius:12px;font-variant-numeric:tabular-nums}
+
+/* confetti */
+.confetti-piece{position:fixed;top:-20px;width:8px;height:14px;border-radius:2px;z-index:9999;animation:confettiFall 1.3s ease forwards}
+@keyframes confettiFall{to{transform:translateY(100vh) rotate(360deg);opacity:.15}}
+
+/* results */
+.badge-card{display:flex;align-items:center;gap:16px;background:linear-gradient(120deg,var(--accent-light),var(--gold-light));
+  border:1px solid #d3e2fc;border-radius:18px;padding:18px 22px;margin-bottom:18px}
+.badge-emoji{font-size:46px}
+.badge-name{font-size:19px;font-weight:800}
+.badge-sub{font-size:13px;color:var(--muted);margin-top:2px}
+.result-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin:18px 0}
+@media(max-width:760px){.result-grid{grid-template-columns:1fr}}
+.panel{border:1px solid var(--border);border-radius:16px;padding:20px;background:#fff}
+.panel h3{margin:0 0 14px;font-size:15px;font-weight:800}
+.bar-row{margin-bottom:13px}
+.bar-row .br-top{display:flex;justify-content:space-between;font-size:13.5px;margin-bottom:5px}
+.bar-track{height:9px;background:#eef1f7;border-radius:8px;overflow:hidden}
+.bar-fill{height:100%;border-radius:8px;background:linear-gradient(90deg,var(--accent),var(--accent-dark))}
+.lvltag{font-size:11.5px;color:var(--muted)}
+.report-box{border-radius:16px;padding:18px 20px;margin:14px 0;font-size:14.5px;line-height:1.6}
+.report-box.blue{background:var(--accent-light);border:1px solid #d3e2fc}
+.report-box.gold{background:var(--gold-light);border:1px solid #f0d99a}
+.report-box.green{background:var(--green-light);border:1px solid #bcebd2}
+.report-title{display:flex;align-items:center;gap:8px;font-weight:800;font-size:15px;margin-bottom:8px}
+.report-title .bar{width:18px;height:3px;background:var(--accent);border-radius:3px;display:inline-block}
+.profile-head{display:flex;justify-content:space-between;flex-wrap:wrap;gap:14px;background:#fbfcff;border:1px solid var(--border);border-radius:14px;padding:16px 18px;margin-bottom:18px}
+.profile-head .pf{font-size:12px;color:var(--muted);font-weight:700;text-transform:uppercase}
+.profile-head .pv{font-size:16px;font-weight:800;margin-top:2px}
+footer.fineprint{text-align:center;color:var(--muted);font-size:12.5px;margin-top:30px}
+
+@media print{
+  body{background:#fff}
+  .topbar,.nav-row,.no-print{display:none!important}
+  .slide{display:none!important;box-shadow:none;border:none;padding:0}
+  .slide#slide-final{display:block!important}
+  .app{max-width:100%;padding:0}
+}
+</style>
+</head>
+<body>
+<div class="app">
+
+  <div class="topbar no-print">
+    <div class="logo"><span class="go">GO</span><span class="slash">/</span><span class="teens">TEENS</span></div>
+    <div class="progress-wrap" id="progressDots"></div>
+  </div>
+
+  <!-- SLIDE 0 -->
+  <section class="slide active" id="slide-0">
+    <div class="eyebrow"><span class="num">0</span> Привіт!</div>
+    <h1>Готов(а) пройти гру-діагностику? 👋</h1>
+    <p class="sub">Тут немає правильних чи неправильних відповідей — мені цікаво побачити, як ти думаєш і діятимеш насправді. Попереду 7 коротких випробувань. Наприкінці отримаєш свій ігровий профіль і титул.</p>
+    <div class="field"><label>Як тебе звати?</label><input type="text" id="childName" placeholder="Напр. Маша"></div>
+    <div class="field"><label>Скільки тобі років?</label><div class="age-pick" id="agePick"></div></div>
+    <div class="nav-row"><div></div><button class="btn btn-primary" onclick="startQuest()">Почати →</button></div>
+  </section>
+
+  <!-- SLIDE 1: УВАГА — РЕФЛЕКС-ГРА -->
+  <section class="slide" id="slide-1">
+    <div class="eyebrow"><span class="num">1</span> Увага та концентрація</div>
+    <h2 id="s1-title"></h2>
+    <p class="sub" id="s1-sub"></p>
+    <div class="task-card">
+      <div class="reflex-stage">
+        <div class="reflex-progress-track" style="width:100%;max-width:320px"><div class="reflex-progress-fill" id="reflexProgressFill"></div></div>
+        <div class="reflex-card" id="reflexCard" onclick="reflexTap()">🎮</div>
+        <div class="reflex-stats" id="reflexStats">Влучань: 0 · Помилок: 0</div>
+        <div class="reflex-legend" id="reflexLegend"></div>
+        <button class="btn btn-ghost btn-sm" id="reflexStartBtn" onclick="reflexStart()">▶ Старт гри</button>
+      </div>
+    </div>
+    <div class="nav-row"><button class="btn btn-outline" onclick="goTo(0)">← Назад</button><button class="btn btn-primary" onclick="finishAttention()">Готово, далі →</button></div>
+  </section>
+
+  <!-- SLIDE 2: КРИТИЧНЕ МИСЛЕННЯ — ХАЙЛАЙТЕР -->
+  <section class="slide" id="slide-2">
+    <div class="eyebrow"><span class="num">2</span> Критичне мислення</div>
+    <h2 id="s2-title"></h2>
+    <p class="sub" id="s2-sub"></p>
+    <div class="task-card">
+      <div class="sus-text" id="susText"></div>
+      <div class="sus-hint">👆 Натисни на речення, які звучать підозріло: перебільшення, чужі думки без доказів, неперевірені обіцянки.</div>
+    </div>
+    <div class="nav-row"><button class="btn btn-outline" onclick="goTo(1)">← Назад</button><button class="btn btn-primary" onclick="finishCritical()">Готово, далі →</button></div>
+  </section>
+
+  <!-- SLIDE 3: САМОСТІЙНІСТЬ — ЧЕРГА ПРІОРИТЕТІВ -->
+  <section class="slide" id="slide-3">
+    <div class="eyebrow"><span class="num">3</span> Самостійність</div>
+    <h2 id="s3-title"></h2>
+    <p class="sub" id="s3-sub"></p>
+    <div class="task-card">
+      <div class="field" style="margin-bottom:6px"><label>Мій план (у порядку виконання)</label></div>
+      <div class="queue-list" id="queueList"></div>
+      <div class="field" style="margin-bottom:0"><label>Тицяй справи в тому порядку, у якому виконував(ла) би їх</label></div>
+      <div class="queue-pool" id="queuePool"></div>
+    </div>
+    <div class="nav-row"><button class="btn btn-outline" onclick="goTo(2)">← Назад</button><button class="btn btn-primary" onclick="finishIndependence()">Готово, далі →</button></div>
+  </section>
+
+  <!-- SLIDE 4: КРЕАТИВНІСТЬ — МЕШАП-МАШИНА -->
+  <section class="slide" id="slide-4">
+    <div class="eyebrow"><span class="num">4</span> Креативність</div>
+    <h2 id="s4-title"></h2>
+    <p class="sub" id="s4-sub"></p>
+    <div class="task-card">
+      <div id="mashupStage">
+        <div class="mashup-round" id="mashupRound">Раунд 1 з 3</div>
+        <div class="mashup-pair"><span id="mashupA">🪥</span><span class="mashup-plus">+</span><span id="mashupB">🔦</span></div>
+      </div>
+      <div class="field" style="margin-bottom:10px"><label id="mashupQ">Що крутого можна з цього вигадати?</label><textarea rows="2" id="mashupInput" placeholder="Опиши свою ідею в одне-два речення…"></textarea></div>
+      <div id="mashupBtnRow"><button class="btn btn-ghost" onclick="nextMashup()">Наступна пара →</button></div>
+    </div>
+    <div class="nav-row"><button class="btn btn-outline" onclick="goTo(3)">← Назад</button><button class="btn btn-primary" onclick="finishCreativity()">Готово, далі →</button></div>
+  </section>
+
+  <!-- SLIDE 5: ЛІДЕРСТВО — КВЕСТ -->
+  <section class="slide" id="slide-5">
+    <div class="eyebrow"><span class="num">5</span> Лідерство</div>
+    <h2 id="s5-title"></h2>
+    <p class="sub" id="s5-sub"></p>
+    <div class="task-card">
+      <div class="quest-card">
+        <div class="quest-step" id="questStep">Розділ 1 з 3</div>
+        <div class="quest-emoji" id="questEmoji">📚</div>
+        <div class="quest-text" id="questText"></div>
+        <div class="quest-choices" id="questChoices"></div>
+      </div>
+    </div>
+    <div class="nav-row"><button class="btn btn-outline" onclick="goTo(4)">← Назад</button><button class="btn btn-primary" onclick="finishLeadership()">Готово, далі →</button></div>
+  </section>
+
+  <!-- SLIDE 6: ЕМОЦІЙНИЙ ІНТЕЛЕКТ — КОЛЕСО ЕМОЦІЙ -->
+  <section class="slide" id="slide-6">
+    <div class="eyebrow"><span class="num">6</span> Емоційний інтелект</div>
+    <h2>Яку емоцію тут відчуває людина? 🎡</h2>
+    <p class="sub">Прочитай ситуацію і вибери на колесі емоцію, яка найкраще її описує.</p>
+    <div class="task-card">
+      <div class="eq-msg-card" id="eqMsgCard"></div>
+      <div class="wheel-wrap" id="wheelWrap">
+        <div class="wheel-center">Яка це емоція?</div>
+        <div id="wheelOpts"></div>
+      </div>
+    </div>
+    <div class="nav-row"><button class="btn btn-outline" onclick="goTo(5)">← Назад</button><button class="btn btn-primary" onclick="finishEQ()">Готово, далі →</button></div>
+  </section>
+
+  <!-- SLIDE 7: ВПЕВНЕНЕ СПІЛКУВАННЯ — КОНСТРУКТОР ПІТЧУ -->
+  <section class="slide" id="slide-7">
+    <div class="eyebrow"><span class="num">7</span> Впевнене спілкування</div>
+    <h2 id="s7-title"></h2>
+    <p class="sub" id="s7-sub"></p>
+    <div class="task-card">
+      <div class="phone-frame">
+        <div class="phone-notch"></div>
+        <div class="phone-screen">
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px">
+            <div><span class="rec-dot off" id="recDot"></span><span style="font-weight:700;font-size:12px" id="recLabel">Не записує</span></div>
+            <div class="viewers" id="viewersCount">👀 0</div>
+          </div>
+          <div class="pitch-preview" id="pitchPreview">Обери блоки нижче, щоб зібрати свій пітч…</div>
+        </div>
+      </div>
+      <div class="pitch-group"><div class="pitch-label" id="s7-hook-label">Початок</div><div id="s7HookWrap"></div></div>
+      <div class="pitch-group"><div class="pitch-label" id="s7-arg-label">Суть</div><div id="s7ArgWrap"></div></div>
+      <div class="pitch-group" style="margin-bottom:0"><div class="pitch-label" id="s7-cta-label">Заклик до дії</div><div id="s7CtaWrap"></div></div>
+      <div class="timer-row" style="margin-top:18px">
+        <div class="timer-display" id="prepDisplay">03:00</div>
+        <button class="btn btn-ghost btn-sm" onclick="prepStart()">▶ Час подумати (3 хв)</button>
+      </div>
+      <div class="timer-row" style="margin-bottom:0">
+        <div class="timer-display" id="speakDisplay">01:00</div>
+        <button class="btn btn-ghost btn-sm" onclick="speakStart()">🔴 Розкажи вголос (60 сек)</button>
+      </div>
+    </div>
+    <div class="nav-row"><button class="btn btn-outline" onclick="goTo(6)">← Назад</button><button class="btn btn-primary" onclick="finishCommunication()">Побачити мій профіль →</button></div>
+  </section>
+
+  <!-- FINAL -->
+  <section class="slide" id="slide-final">
+    <div class="eyebrow no-print"><span class="num">✓</span> Готово!</div>
+    <h1 id="finalHeading">Твій профіль навичок</h1>
+
+    <div class="badge-card">
+      <div class="badge-emoji" id="badgeEmoji">🏆</div>
+      <div><div class="badge-name" id="badgeName">Лідер команди</div><div class="badge-sub">Твій ігровий титул за результатами цієї діагностики</div></div>
+    </div>
+
+    <div class="profile-head">
+      <div><div class="pf">Ім'я</div><div class="pv" id="rName">—</div></div>
+      <div><div class="pf">Вік</div><div class="pv" id="rAge">—</div></div>
+      <div><div class="pf">Дата</div><div class="pv" id="rDate">—</div></div>
+    </div>
+
+    <div class="result-grid">
+      <div class="panel"><h3>Профіль навичок</h3><svg id="radarSvg" viewBox="0 0 320 320" width="100%"></svg></div>
+      <div class="panel"><h3>Шкала розвитку навичок</h3><div id="barList"></div></div>
+    </div>
+
+    <div class="report-box blue"><div class="report-title"><span class="bar"></span>Що показала діагностика</div><p id="repResult"></p></div>
+    <div class="report-box gold"><div class="report-title"><span class="bar" style="background:var(--gold)"></span>Як це проявляється в твоєму житті</div><p id="repLife"></p></div>
+    <div class="report-box blue"><div class="report-title"><span class="bar"></span>Над чим варто попрацювати найближчим часом</div><p id="repZone"></p></div>
+    <div class="report-box green"><div class="report-title"><span class="bar" style="background:var(--green)"></span>Що допоможе рухатись далі</div><p id="repRec"></p></div>
+
+    <div class="nav-row no-print">
+      <button class="btn btn-outline" onclick="goTo(7)">← Назад до завдань</button>
+      <button class="btn btn-primary" onclick="window.print()">🖨 Зберегти / Друкувати профіль</button>
+    </div>
+  </section>
+
+  <footer class="fineprint no-print">GoITeens · «Майстерня лідерства»</footer>
+</div>
+
+<script>
+let age=12, group='junior';
+let scores={attention:0,critical:0,independence:0,creativity:0,leadership:0,eq:0,communication:0};
+const SKILL_META=[
+  {key:'attention',title:'Увага та концентрація',short:'Увага'},
+  {key:'critical',title:'Критичне мислення',short:'Критичне'},
+  {key:'independence',title:'Самостійність',short:'Самостійність'},
+  {key:'creativity',title:'Креативність',short:'Креативність'},
+  {key:'leadership',title:'Лідерство',short:'Лідерство'},
+  {key:'eq',title:'Емоційний інтелект',short:'Емоційний'},
+  {key:'communication',title:'Впевнене спілкування',short:'Спілкування'}
+];
+
+/* NAV */
+const TOTAL_SLIDES=9; let current=0;
+function buildDots(){
+  const wrap=document.getElementById('progressDots'); wrap.innerHTML='';
+  for(let i=0;i<TOTAL_SLIDES;i++){ const d=document.createElement('button'); d.className='dot'+(i===current?' active':'');
+    d.onclick=()=>{ if(i<=current) goTo(i); }; wrap.appendChild(d); }
+}
+function goTo(i){
+  document.querySelectorAll('.slide').forEach(s=>s.classList.remove('active'));
+  document.getElementById(i===8?'slide-final':'slide-'+i).classList.add('active');
+  current=i; buildDots(); window.scrollTo({top:0,behavior:'smooth'});
+  if(i===8) renderResults();
+}
+
+/* INTRO */
+const agePick=document.getElementById('agePick');
+for(let a=12;a<=17;a++){ const c=document.createElement('button'); c.className='age-chip'+(a===12?' active':''); c.textContent=a;
+  c.onclick=()=>{age=a;document.querySelectorAll('.age-chip').forEach(x=>x.classList.remove('active'));c.classList.add('active');};
+  agePick.appendChild(c); }
+function startQuest(){ group=age<=14?'junior':'senior'; buildAllContent(); goTo(1); }
+function buildAllContent(){
+  buildAttentionContent(); buildCriticalContent(); buildIndependenceContent();
+  buildCreativityContent(); buildLeadershipContent(); buildEQContent(); buildCommunicationContent();
+}
+function fmt(s){ const m=Math.floor(s/60), sec=s%60; return String(m).padStart(2,'0')+':'+String(sec).padStart(2,'0'); }
+
+/* ===================== 1. УВАГА: РЕФЛЕКС-ГРА ===================== */
+let reflexSeq=[], reflexIdx=-1, reflexTapped=false, reflexHits=0, reflexFalse=0, reflexRunning=false, reflexLocked=false, reflexTimeout=null;
+const ITEM_MS=850, TOTAL_TARGETS=6;
+function buildAttentionContent(){
+  if(group==='junior'){
+    document.getElementById('s1-title').textContent='Спіймай сигнал ⭐';
+    document.getElementById('s1-sub').textContent='Картки змінюються швидко. Тисни на картку лише коли бачиш ⭐. Не тисни, коли бачиш схожу 🌟 — це пастка для неуважних!';
+    document.getElementById('reflexLegend').innerHTML='<span><b>⭐</b> тисни!</span><span><b>🌟</b> НЕ тисни (пастка)</span>';
+  } else {
+    document.getElementById('s1-title').textContent='Зламай ритм сповіщень 🔔';
+    document.getElementById('s1-sub').textContent='Іконки змінюються швидко. Тисни лише коли бачиш 🔔. Не тисни на схожу 🛎️ — це пастка!';
+    document.getElementById('reflexLegend').innerHTML='<span><b>🔔</b> тисни!</span><span><b>🛎️</b> НЕ тисни (пастка)</span>';
+  }
+  reflexResetState();
+}
+function reflexResetState(){
+  clearTimeout(reflexTimeout);
+  reflexSeq=[]; reflexIdx=-1; reflexTapped=false; reflexHits=0; reflexFalse=0; reflexRunning=false; reflexLocked=false;
+  document.getElementById('reflexCard').className='reflex-card';
+  document.getElementById('reflexCard').textContent='🎮';
+  document.getElementById('reflexStats').textContent='Влучань: 0 · Помилок: 0';
+  document.getElementById('reflexProgressFill').style.width='0%';
+  document.getElementById('reflexStartBtn').disabled=false;
+}
+function buildReflexSeq(){
+  const TGT=group==='junior'?'⭐':'🔔', TRAP=group==='junior'?'🌟':'🛎️';
+  const DEC=group==='junior'?['🌙','🪐','☄️','🛸','💫']:['📱','💬','📷','⚙️','📍'];
+  let seq=[];
+  for(let i=0;i<TOTAL_TARGETS;i++) seq.push({type:'target',e:TGT});
+  for(let i=0;i<3;i++) seq.push({type:'trap',e:TRAP});
+  for(let i=0;i<7;i++) seq.push({type:'decoy',e:DEC[i%DEC.length]});
+  for(let i=seq.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [seq[i],seq[j]]=[seq[j],seq[i]]; }
+  return seq;
+}
+function reflexStart(){
+  if(reflexRunning||reflexLocked) return;
+  reflexSeq=buildReflexSeq(); reflexIdx=-1; reflexHits=0; reflexFalse=0;
+  reflexRunning=true;
+  document.getElementById('reflexStartBtn').disabled=true;
+  nextReflexItem();
+}
+function nextReflexItem(){
+  if(reflexIdx>=0){
+    const prev=reflexSeq[reflexIdx];
+    if(prev.type==='target' && !reflexTapped){ /* missed target, no point change needed beyond not counting hit */ }
+  }
+  reflexIdx++;
+  if(reflexIdx>=reflexSeq.length){ finishReflexSequence(); return; }
+  reflexTapped=false;
+  const card=document.getElementById('reflexCard');
+  card.className='reflex-card';
+  card.textContent=reflexSeq[reflexIdx].e;
+  document.getElementById('reflexProgressFill').style.width=((reflexIdx+1)/reflexSeq.length*100)+'%';
+  reflexTimeout=setTimeout(nextReflexItem, ITEM_MS);
+}
+function reflexTap(){
+  if(!reflexRunning||reflexLocked||reflexTapped||reflexIdx<0) return;
+  reflexTapped=true;
+  const cur=reflexSeq[reflexIdx];
+  const card=document.getElementById('reflexCard');
+  if(cur.type==='target'){ reflexHits++; card.classList.add('flash-good'); }
+  else { reflexFalse++; card.classList.add('flash-bad'); }
+  document.getElementById('reflexStats').textContent='Влучань: '+reflexHits+' · Помилок: '+reflexFalse;
+}
+function finishReflexSequence(){
+  reflexRunning=false; reflexLocked=true; clearTimeout(reflexTimeout);
+  document.getElementById('reflexCard').textContent='✅';
+  document.getElementById('reflexCard').className='reflex-card';
+  document.getElementById('reflexStats').textContent='Готово! Влучань: '+reflexHits+' · Помилок: '+reflexFalse;
+}
+function finishAttention(){
+  if(reflexRunning){ clearTimeout(reflexTimeout); reflexRunning=false; }
+  let lvl;
+  if(reflexHits===TOTAL_TARGETS && reflexFalse===0) lvl=4;
+  else if(reflexHits>=TOTAL_TARGETS-1 && reflexFalse<=1) lvl=3;
+  else if(reflexHits>=Math.ceil(TOTAL_TARGETS/2) && reflexFalse<=3) lvl=2;
+  else lvl=1;
+  scores.attention=lvl; goTo(2);
+}
+
+/* ===================== 2. КРИТИЧНЕ МИСЛЕННЯ: ХАЙЛАЙТЕР ===================== */
+const SUS_JUNIOR=[
+  {t:'Один блогер написав, що отримав результат уже за 3 дні. ',sus:true},
+  {t:'У статті сказано, що для цього варто практикуватись щодня. ',sus:false},
+  {t:'Усі коментатори пишуть, що це найкращий спосіб у світі. ',sus:true},
+  {t:'Спеціалісти радять починати з простих кроків. ',sus:false},
+  {t:'Кажуть, що цей метод не підходить тим, у кого менше 10 хвилин на день. ',sus:true},
+  {t:'У дослідженні взяли участь 50 учнів.',sus:false}
+];
+const SUS_SENIOR=[
+  {t:'Автор посту стверджує, що дієта дає результат за 48 годин. ',sus:true},
+  {t:'У статті є посилання на дослідження 2023 року. ',sus:false},
+  {t:'У коментарях пишуть, що "усі лікарі це приховують". ',sus:true},
+  {t:'Дослідники зазначають, що результати індивідуальні. ',sus:false},
+  {t:'Заголовок обіцяє "шокуючу правду, яку від тебе ховали". ',sus:true},
+  {t:'У дослідженні взяли участь 200 осіб різного віку.',sus:false}
+];
+function buildCriticalContent(){
+  if(group==='junior'){
+    document.getElementById('s2-title').textContent='Знайди підозріле 🔍';
+    document.getElementById('s2-sub').textContent='Прочитай текст і визнач, де приховані перебільшення чи чужі думки без доказів.';
+  } else {
+    document.getElementById('s2-title').textContent='Розпізнай маніпуляцію 🔍';
+    document.getElementById('s2-sub').textContent='У стрічці новин факти й маніпуляції часто переплетені. Знайди підозрілі місця в тексті.';
+  }
+  const data=group==='junior'?SUS_JUNIOR:SUS_SENIOR;
+  const wrap=document.getElementById('susText'); wrap.innerHTML='';
+  data.forEach(item=>{
+    const span=document.createElement('span');
+    span.className='sus-span'; span.dataset.sus=item.sus?'1':'0';
+    span.textContent=item.t;
+    span.onclick=()=>span.classList.toggle('marked');
+    wrap.appendChild(span);
+  });
+}
+function finishCritical(){
+  const spans=document.querySelectorAll('#susText .sus-span');
+  let correct=0,total=0,wrong=0;
+  spans.forEach(s=>{
+    const sus=s.dataset.sus==='1'; const marked=s.classList.contains('marked');
+    if(sus) total++;
+    if(sus&&marked) correct++;
+    if(!sus&&marked) wrong++;
+  });
+  let lvl;
+  if(correct===total&&wrong===0) lvl=4;
+  else if(correct>=total-1&&wrong<=1) lvl=3;
+  else if(correct>=Math.ceil(total/2)) lvl=2;
+  else lvl=1;
+  scores.critical=lvl; goTo(3);
+}
+
+/* ===================== 3. САМОСТІЙНІСТЬ: ЧЕРГА ПРІОРИТЕТІВ ===================== */
+const QUEUE_JUNIOR=[
+  {key:'hw',t:'Зробити домашку з математики',ideal:1},
+  {key:'trash',t:'Винести сміття',ideal:3},
+  {key:'notify',t:'Попередити друзів про час гри',ideal:4},
+  {key:'clean',t:'Прибрати на робочому столі',ideal:2},
+  {key:'scroll',t:'Погортати стрічку "ще 5 хвилин"',ideal:6},
+  {key:'clothes',t:'Підготувати одяг на завтра',ideal:5}
+];
+const QUEUE_SENIOR=[
+  {key:'study',t:'Повторити теми до контрольної',ideal:1},
+  {key:'project',t:'Доробити частину групового проєкту',ideal:2},
+  {key:'clean',t:'Прибрати в кімнаті',ideal:4},
+  {key:'plan',t:'Запланувати зустріч з друзями',ideal:5},
+  {key:'scroll',t:'Гортати стрічку "ще трохи"',ideal:6},
+  {key:'prepweek',t:'Підготувати речі на наступний тиждень',ideal:3}
+];
+let queueData=[], queueOrder=[];
+function buildIndependenceContent(){
+  if(group==='junior'){
+    document.getElementById('s3-title').textContent='Збери свій вечірній план 🌙';
+    document.getElementById('s3-sub').textContent='Зараз 16:00. Треба встигнути все до сну і ще пограти з друзями. У якому порядку ти б це зробив(ла)?';
+  } else {
+    document.getElementById('s3-title').textContent='Збери свій план на вихідні 📅';
+    document.getElementById('s3-sub').textContent='Субота. Купа справ і плани з друзями. У якому порядку ти б це зробив(ла)?';
+  }
+  queueData=group==='junior'?QUEUE_JUNIOR:QUEUE_SENIOR;
+  queueOrder=[];
+  renderQueuePool(); renderQueueList();
+}
+function renderQueuePool(){
+  const wrap=document.getElementById('queuePool'); wrap.innerHTML='';
+  queueData.forEach(item=>{
+    if(queueOrder.includes(item.key)) return;
+    const b=document.createElement('button'); b.className='queue-card'; b.textContent=item.t;
+    b.onclick=()=>{ queueOrder.push(item.key); renderQueuePool(); renderQueueList(); };
+    wrap.appendChild(b);
+  });
+}
+function renderQueueList(){
+  const wrap=document.getElementById('queueList'); wrap.innerHTML='';
+  if(!queueOrder.length){ wrap.innerHTML='<div class="queue-empty">Тицяй справи знизу — вони з\'являтимуться тут у твоєму порядку</div>'; return; }
+  queueOrder.forEach((key,idx)=>{
+    const item=queueData.find(d=>d.key===key);
+    const row=document.createElement('div'); row.className='queue-item';
+    row.innerHTML=`<div class="queue-num">${idx+1}</div><div>${item.t}</div><div class="queue-remove" onclick="removeQueue('${key}')">✕</div>`;
+    wrap.appendChild(row);
+  });
+}
+function removeQueue(key){ queueOrder=queueOrder.filter(k=>k!==key); renderQueuePool(); renderQueueList(); }
+function finishIndependence(){
+  const remaining=queueData.filter(d=>!queueOrder.includes(d.key)).map(d=>d.key);
+  const fullOrder=[...queueOrder,...remaining];
+  let diff=0;
+  fullOrder.forEach((key,idx)=>{ const item=queueData.find(d=>d.key===key); diff+=Math.abs((idx+1)-item.ideal); });
+  let lvl;
+  if(diff<=2) lvl=4; else if(diff<=5) lvl=3; else if(diff<=9) lvl=2; else lvl=1;
+  scores.independence=lvl; goTo(4);
+}
+
+/* ===================== 4. КРЕАТИВНІСТЬ: МЕШАП-МАШИНА ===================== */
+const POOL_JUNIOR=['🪥','🦴','🔦','🧦','🪁','🥄','🧸','🔑'];
+const POOL_SENIOR=['🎧','🔋','🧥','📎','🔑','🥤','🧢','💳'];
+let mashupRound=0, mashupResults=[];
+const MASHUP_TOTAL=3;
+function buildCreativityContent(){
+  if(group==='junior'){
+    document.getElementById('s4-title').textContent='Мешап-машина 🔮';
+    document.getElementById('s4-sub').textContent='Машина видає дві випадкові речі. Придумай, що крутого можна з них зробити — 3 раунди поспіль.';
+  } else {
+    document.getElementById('s4-title').textContent='Мешап-машина 🔮';
+    document.getElementById('s4-sub').textContent='Дві випадкові речі — твоє завдання вигадати їм незвичне застосування. 3 раунди поспіль.';
+  }
+  mashupRound=0; mashupResults=[];
+  document.getElementById('mashupBtnRow').style.display='block';
+  document.getElementById('mashupStage').innerHTML=`<div class="mashup-round" id="mashupRound">Раунд 1 з ${MASHUP_TOTAL}</div><div class="mashup-pair"><span id="mashupA">🪥</span><span class="mashup-plus">+</span><span id="mashupB">🔦</span></div>`;
+  document.getElementById('mashupQ').style.display='block';
+  document.getElementById('mashupInput').style.display='block';
+  nextMashupPair();
+}
+function nextMashupPair(){
+  const pool=group==='junior'?POOL_JUNIOR:POOL_SENIOR;
+  let a=pool[Math.floor(Math.random()*pool.length)], b;
+  do{ b=pool[Math.floor(Math.random()*pool.length)]; } while(b===a);
+  document.getElementById('mashupA').textContent=a;
+  document.getElementById('mashupB').textContent=b;
+  document.getElementById('mashupRound').textContent='Раунд '+(mashupRound+1)+' з '+MASHUP_TOTAL;
+  document.getElementById('mashupInput').value='';
+}
+function nextMashup(){
+  const inp=document.getElementById('mashupInput');
+  const val=inp.value.trim();
+  if(val.length<2) return;
+  mashupResults.push(val);
+  mashupRound++;
+  if(mashupRound>=MASHUP_TOTAL){
+    document.getElementById('mashupStage').innerHTML='<div style="text-align:center;font-size:42px">🎉</div><div style="text-align:center;font-weight:700;margin-top:6px">Усі ідеї зібрано!</div>';
+    document.getElementById('mashupQ').style.display='none';
+    document.getElementById('mashupInput').style.display='none';
+    document.getElementById('mashupBtnRow').style.display='none';
+    return;
+  }
+  nextMashupPair();
+}
+function finishCreativity(){
+  const longCount=mashupResults.filter(v=>v.length>=15).length;
+  let lvl;
+  if(mashupResults.length>=3 && longCount>=3) lvl=4;
+  else if(mashupResults.length>=3 && longCount>=1) lvl=3;
+  else if(mashupResults.length>=1) lvl=2;
+  else lvl=1;
+  scores.creativity=lvl; goTo(5);
+}
+
+/* ===================== 5. ЛІДЕРСТВО: КВЕСТ-РОЗГАЛУЖЕННЯ ===================== */
+const QUEST_LEAD_JUNIOR=[
+  {emoji:'📚',text:'Команда не може обрати тему для шкільного проєкту — усі сваряться.',choices:[
+    {t:'Мовчати і чекати, поки хтось вирішить',lvl:1},
+    {t:'Наполягти на своїй темі, не питаючи інших',lvl:2},
+    {t:'Запропонувати швидке голосування серед варіантів',lvl:3},
+    {t:'Вислухати всіх і об\'єднати найкращі ідеї в одну',lvl:4}
+  ]},
+  {emoji:'😶',text:'Один з команди взагалі нічого не робить.',choices:[
+    {t:'Промовчати і зробити все самому(-ій)',lvl:1},
+    {t:'Поскаржитись вчителю одразу',lvl:2},
+    {t:'Запитати, чи потрібна допомога',lvl:3},
+    {t:'Чесно поговорити й разом розподілити ролі заново',lvl:4}
+  ]},
+  {emoji:'🎤',text:'Час презентувати проєкт класу.',choices:[
+    {t:'Відмовитись виступати',lvl:1},
+    {t:'Виступити, але дуже коротко й тихо',lvl:2},
+    {t:'Виступити впевнено самому(-ій)',lvl:3},
+    {t:'Запропонувати виступити разом, щоб кожен показав свій внесок',lvl:4}
+  ]}
+];
+const QUEST_LEAD_SENIOR=[
+  {emoji:'🗳️',text:'Команда готує шкільний івент, і думки щодо формату розділились.',choices:[
+    {t:'Залишити все як вирішили без мене',lvl:1},
+    {t:'Наполягти на своєму варіанті без обговорення',lvl:2},
+    {t:'Запропонувати швидке опитування команди',lvl:3},
+    {t:'Зібрати аргументи всіх і запропонувати компромісний план',lvl:4}
+  ]},
+  {emoji:'⏰',text:'До дедлайну лишилось 2 дні, а половина завдань ще не готова.',choices:[
+    {t:'Нічого не робити, чекати на інших',lvl:1},
+    {t:'Зробити все самому(-ій) мовчки',lvl:2},
+    {t:'Нагадати всім про дедлайн у чаті',lvl:3},
+    {t:'Розподілити завдання заново і запропонувати допомогу тим, хто застряг',lvl:4}
+  ]},
+  {emoji:'🎤',text:'Потрібно представити результат перед школою.',choices:[
+    {t:'Відмовитись',lvl:1},
+    {t:'Виступити коротко, аби відбутись',lvl:2},
+    {t:'Виступити впевнено самостійно',lvl:3},
+    {t:'Підготувати виступ так, щоб показати внесок усієї команди',lvl:4}
+  ]}
+];
+let leadData=[], leadStep=0, leadScores=[];
+function buildLeadershipContent(){
+  document.getElementById('s5-title').textContent=group==='junior'?'Квест капітана команди 🎮':'Квест лідера команди 🎮';
+  document.getElementById('s5-sub').textContent='Пройди 3 рішення цього квесту так, як вчинив(ла) би насправді.';
+  leadData=group==='junior'?QUEST_LEAD_JUNIOR:QUEST_LEAD_SENIOR;
+  leadStep=0; leadScores=[];
+  renderLeadStep();
+}
+function renderLeadStep(){
+  const sc=leadData[leadStep];
+  document.getElementById('questStep').textContent='Розділ '+(leadStep+1)+' з '+leadData.length;
+  document.getElementById('questEmoji').textContent=sc.emoji;
+  document.getElementById('questText').textContent=sc.text;
+  const wrap=document.getElementById('questChoices'); wrap.innerHTML='';
+  sc.choices.forEach(c=>{
+    const b=document.createElement('button'); b.className='quest-choice'; b.textContent=c.t;
+    b.onclick=()=>{ leadScores.push(c.lvl); leadStep++; if(leadStep<leadData.length) renderLeadStep(); else showLeadDone(); };
+    wrap.appendChild(b);
+  });
+}
+function showLeadDone(){
+  document.getElementById('questStep').textContent='Квест завершено!';
+  document.getElementById('questEmoji').textContent='🏁';
+  document.getElementById('questText').textContent='Ти пройшов(ла) усі рішення лідера. Тисни «Готово, далі».';
+  document.getElementById('questChoices').innerHTML='';
+}
+function finishLeadership(){
+  const vals=leadScores.length?leadScores:[1];
+  scores.leadership=Math.round(vals.reduce((a,b)=>a+b,0)/vals.length);
+  goTo(6);
+}
+
+/* ===================== 6. ЕМОЦІЙНИЙ ІНТЕЛЕКТ: КОЛЕСО ЕМОЦІЙ ===================== */
+const EMOTIONS=['Радість','Сум','Злість','Тривога','Сором','Спокій'];
+const EQ_MSG_JUNIOR=[
+  {t:'Друг написав лише "ок..." після того, як ти скасував(ла) зустріч.', correct:'Сум'},
+  {t:'Однокласник кричить і грюкає дверима після програшу в грі.', correct:'Злість'},
+  {t:'Перед виступом руки тремтять, у животі метелики.', correct:'Тривога'}
+];
+const EQ_MSG_SENIOR=[
+  {t:'Учитель порівняв твою роботу з чужою не на твою користь — перед усім класом.', correct:'Сором'},
+  {t:'Завтра важливий іспит, а ти ще нічого не повторив(ла).', correct:'Тривога'},
+  {t:'Друг написав образливий жарт про тебе у груповому чаті.', correct:'Злість'}
+];
+let eqMsgData=[], eqIndex=0, eqResults=[];
+function buildEQContent(){
+  eqMsgData=group==='junior'?EQ_MSG_JUNIOR:EQ_MSG_SENIOR;
+  eqIndex=0; eqResults=[];
+  document.getElementById('wheelWrap').style.display='block';
+  renderEQStep();
+}
+function renderEQStep(){
+  if(eqIndex>=eqMsgData.length){
+    document.getElementById('eqMsgCard').textContent='🎉 Усі ситуації пройдено!';
+    document.getElementById('wheelWrap').style.display='none';
+    return;
+  }
+  document.getElementById('eqMsgCard').textContent=eqMsgData[eqIndex].t;
+  buildWheel();
+}
+function buildWheel(){
+  const wrap=document.getElementById('wheelOpts'); wrap.innerHTML='';
+  const R=110, CX=140, CY=140;
+  EMOTIONS.forEach((emo,i)=>{
+    const ang=(-90+i*60)*Math.PI/180;
+    const x=CX+R*Math.cos(ang), y=CY+R*Math.sin(ang);
+    const b=document.createElement('div'); b.className='wheel-opt'; b.style.left=x+'px'; b.style.top=y+'px'; b.textContent=emo;
+    b.onclick=()=>{
+      const correct=emo===eqMsgData[eqIndex].correct;
+      eqResults.push(correct);
+      b.classList.add('sel');
+      setTimeout(()=>{ eqIndex++; renderEQStep(); },450);
+    };
+    wrap.appendChild(b);
+  });
+}
+function finishEQ(){
+  const total=eqMsgData.length||3;
+  const correctCount=eqResults.filter(Boolean).length;
+  let lvl;
+  if(correctCount===total) lvl=4; else if(correctCount===total-1) lvl=3; else if(correctCount>=1) lvl=2; else lvl=1;
+  scores.eq=lvl; goTo(7);
+}
+
+/* ===================== 7. ВПЕВНЕНЕ СПІЛКУВАННЯ: КОНСТРУКТОР ПІТЧУ ===================== */
+const PITCH_JUNIOR={
+  hook:[{t:'Привіт, я тут.',lvl:1},{t:'Привіт усім! Сьогодні покажу дещо круте.',lvl:3},{t:'Привіт! Готові побачити те, що змінить ваш вечір? 🔥',lvl:4}],
+  argument:[{t:'Це просто прикольно.',lvl:1},{t:'Це круто, бо можна швидко навчитися.',lvl:3},{t:'Це неймовірно, бо за 5 хвилин ти відчуєш перший результат — перевірено на собі!',lvl:4}],
+  cta:[{t:'Ну, спробуйте, якщо хочете.',lvl:1},{t:'Спробуйте — не пожалкуєте!',lvl:3},{t:'Тисни підписатись і спробуй вже сьогодні — розкажеш мені, що вийшло!',lvl:4}]
+};
+const PITCH_SENIOR={
+  hook:[{t:'Привіт, я кандидат.',lvl:1},{t:'Привіт! Розкажу коротко, чому я гарно підійду цьому проєкту.',lvl:3},{t:'Привіт! За 60 секунд покажу, чому саме мене варто запросити в команду.',lvl:4}],
+  argument:[{t:'Я просто хочу спробувати.',lvl:1},{t:'У мене вже є досвід у схожих задачах.',lvl:3},{t:'Я вже реалізував(ла) схожий проєкт і знаю, як уникнути типових помилок — покажу на прикладі.',lvl:4}],
+  cta:[{t:'Можете взяти мене, якщо хочете.',lvl:1},{t:'Буду радий(а) приєднатись до команди.',lvl:3},{t:'Дайте мені шанс — і вже за тиждень покажу перший результат.',lvl:4}]
+};
+let pitchData=null, pitchChoice={hook:null,argument:null,cta:null};
+function buildCommunicationContent(){
+  if(group==='junior'){
+    document.getElementById('s7-title').textContent='Конструктор пітчу 🎬';
+    document.getElementById('s7-sub').textContent='Збери свій 60-секундний пітч із готових блоків — обери по одному варіанту в кожній категорії.';
+  } else {
+    document.getElementById('s7-title').textContent='Конструктор самопрезентації 🎬';
+    document.getElementById('s7-sub').textContent='Збери свою самопрезентацію з блоків — обери по одному варіанту в кожній категорії.';
+  }
+  pitchData=group==='junior'?PITCH_JUNIOR:PITCH_SENIOR;
+  pitchChoice={hook:null,argument:null,cta:null};
+  renderPitchGroup('hook',pitchData.hook,'s7HookWrap');
+  renderPitchGroup('argument',pitchData.argument,'s7ArgWrap');
+  renderPitchGroup('cta',pitchData.cta,'s7CtaWrap');
+  updatePitchPreview();
+  document.getElementById('recDot').classList.add('off');
+  document.getElementById('recLabel').textContent='Не записує';
+  document.getElementById('viewersCount').textContent='👀 0';
+  prepSec=180; updPrep(); speakSec=60; updSpeak();
+}
+function renderPitchGroup(key,options,wrapId){
+  const wrap=document.getElementById(wrapId); wrap.innerHTML='';
+  options.forEach(o=>{
+    const b=document.createElement('button'); b.className='pitch-chip'; b.textContent=o.t;
+    b.onclick=()=>{
+      wrap.querySelectorAll('.pitch-chip').forEach(x=>x.classList.remove('sel'));
+      b.classList.add('sel'); pitchChoice[key]={t:o.t,lvl:o.lvl}; updatePitchPreview();
+    };
+    wrap.appendChild(b);
+  });
+}
+function updatePitchPreview(){
+  const parts=[pitchChoice.hook,pitchChoice.argument,pitchChoice.cta].filter(Boolean).map(p=>p.t);
+  document.getElementById('pitchPreview').textContent = parts.length ? parts.join(' ') : 'Обери блоки нижче, щоб зібрати свій пітч…';
+}
+let prepSec=180, prepInt=null;
+function updPrep(){ document.getElementById('prepDisplay').textContent=fmt(prepSec); }
+function prepStart(){ if(prepInt) return; prepInt=setInterval(()=>{ if(prepSec>0){prepSec--;updPrep();} else { clearInterval(prepInt); prepInt=null; } },1000); }
+let speakSec=60, speakInt=null, viewerN=0;
+function updSpeak(){ document.getElementById('speakDisplay').textContent=fmt(speakSec); }
+function speakStart(){
+  if(speakInt) return;
+  document.getElementById('recDot').classList.remove('off');
+  document.getElementById('recLabel').textContent='Йде запис';
+  viewerN=0; document.getElementById('viewersCount').textContent='👀 0';
+  speakInt=setInterval(()=>{
+    if(speakSec>0){ speakSec--; updSpeak(); viewerN+=Math.floor(Math.random()*4); document.getElementById('viewersCount').textContent='👀 '+viewerN; }
+    else { speakStop(); }
+  },1000);
+}
+function speakStop(){
+  clearInterval(speakInt); speakInt=null;
+  document.getElementById('recDot').classList.add('off');
+  document.getElementById('recLabel').textContent='Запис завершено';
+}
+function finishCommunication(){
+  if(prepInt){clearInterval(prepInt);prepInt=null;}
+  if(speakInt){speakStop();}
+  const vals=[pitchChoice.hook,pitchChoice.argument,pitchChoice.cta].map(p=>p?p.lvl:1);
+  scores.communication=Math.round(vals.reduce((a,b)=>a+b,0)/vals.length);
+  goTo(8);
+}
+
+/* ===================== CONFETTI ===================== */
+function confettiBurst(n){
+  n=n||40;
+  const root=document.createElement('div');
+  root.style.position='fixed'; root.style.inset='0'; root.style.pointerEvents='none'; root.style.zIndex='9999';
+  document.body.appendChild(root);
+  const colors=['#2f6fed','#ffb930','#1fb978','#9c6bff','#ef4d6b'];
+  for(let i=0;i<n;i++){
+    const p=document.createElement('div'); p.className='confetti-piece';
+    p.style.left=(Math.random()*100)+'vw';
+    p.style.background=colors[Math.floor(Math.random()*colors.length)];
+    p.style.animationDelay=(Math.random()*0.4)+'s';
+    root.appendChild(p);
+  }
+  setTimeout(()=>root.remove(),1900);
+}
+
+/* ===================== RESULTS ===================== */
+function levelLabel(n){ if(n>=4)return'Високий'; if(n>=3)return'Сформований'; if(n>=2)return'Базовий'; if(n>=1)return'Початковий'; return'—'; }
+function badgeFor(avg){
+  if(avg<2) return {emoji:'🧭',name:'Дослідник старту'};
+  if(avg<2.8) return {emoji:'🚀',name:'Активний гравець'};
+  if(avg<3.5) return {emoji:'⚡',name:'Майстер навичок'};
+  return {emoji:'🏆',name:'Лідер команди'};
+}
+function renderResults(){
+  const name=document.getElementById('childName').value.trim();
+  document.getElementById('finalHeading').textContent=name?(name+', ось твій профіль навичок'):'Твій профіль навичок';
+  document.getElementById('rName').textContent=name||'—';
+  document.getElementById('rAge').textContent=age;
+  const d=new Date();
+  document.getElementById('rDate').textContent=String(d.getDate()).padStart(2,'0')+'.'+String(d.getMonth()+1).padStart(2,'0')+'.'+d.getFullYear();
+
+  const avg=Object.values(scores).reduce((a,b)=>a+b,0)/SKILL_META.length;
+  const bd=badgeFor(avg);
+  document.getElementById('badgeEmoji').textContent=bd.emoji;
+  document.getElementById('badgeName').textContent=bd.name;
+
+  const barList=document.getElementById('barList'); barList.innerHTML='';
+  SKILL_META.forEach(s=>{
+    const val=scores[s.key]||0, pct=val/4*100;
+    const row=document.createElement('div'); row.className='bar-row';
+    row.innerHTML=`<div class="br-top"><b>${s.title}</b><span class="lvltag">${val}/4 · ${levelLabel(val)}</span></div><div class="bar-track"><div class="bar-fill" style="width:${pct}%"></div></div>`;
+    barList.appendChild(row);
+  });
+
+  drawRadar();
+  buildReport();
+  setTimeout(()=>confettiBurst(50),200);
+}
+function drawRadar(){
+  const svg=document.getElementById('radarSvg');
+  const cx=160, cy=160, R=120, N=SKILL_META.length, maxV=4;
+  let rings='', spokes='', labels='';
+  for(let ring=1; ring<=4; ring++){
+    let pts=[];
+    for(let i=0;i<N;i++){ const ang=-Math.PI/2+i*2*Math.PI/N; const r=R*ring/4; pts.push((cx+r*Math.cos(ang))+','+(cy+r*Math.sin(ang))); }
+    rings+=`<polygon points="${pts.join(' ')}" fill="none" stroke="#e3e9f3" stroke-width="1"/>`;
+  }
+  let dataPts=[];
+  for(let i=0;i<N;i++){
+    const ang=-Math.PI/2+i*2*Math.PI/N;
+    const ex=cx+R*Math.cos(ang), ey=cy+R*Math.sin(ang);
+    spokes+=`<line x1="${cx}" y1="${cy}" x2="${ex}" y2="${ey}" stroke="#e3e9f3" stroke-width="1"/>`;
+    const lx=cx+(R+26)*Math.cos(ang), ly=cy+(R+26)*Math.sin(ang);
+    labels+=`<text x="${lx}" y="${ly}" font-size="10.5" fill="#475066" text-anchor="middle" dominant-baseline="middle" font-family="Manrope">${SKILL_META[i].short}</text>`;
+    const v=scores[SKILL_META[i].key]||0, r=R*v/maxV;
+    dataPts.push((cx+r*Math.cos(ang))+','+(cy+r*Math.sin(ang)));
+  }
+  const dataPoly=`<polygon points="${dataPts.join(' ')}" fill="#2f6fed" fill-opacity="0.18" stroke="#2f6fed" stroke-width="2.5"/>`;
+  let dots=''; dataPts.forEach(p=>{ const [x,y]=p.split(','); dots+=`<circle cx="${x}" cy="${y}" r="3.2" fill="#2f6fed"/>`; });
+  svg.innerHTML=rings+spokes+dataPoly+dots+labels;
+}
+function buildReport(){
+  const name=document.getElementById('childName').value.trim()||'Ти';
+  let max=-1, min=99, maxSkill=null, minSkill=null;
+  SKILL_META.forEach(s=>{ const v=scores[s.key]||0; if(v>max){max=v;maxSkill=s;} if(v<min){min=v;minSkill=s;} });
+  const strongList=SKILL_META.filter(s=>(scores[s.key]||0)>=3).map(s=>s.title.toLowerCase());
+  const weakList=SKILL_META.filter(s=>(scores[s.key]||0)<=2).map(s=>s.title.toLowerCase());
+
+  document.getElementById('repResult').textContent =
+    `${strongList.length?('У тебе вже добре працюють: '+strongList.join(', ')+' — це твоя внутрішня опора в навчанні, спілкуванні й повсякденних справах.'):'Це лише початок твого шляху — попереду багато цікавої практики.'} ${weakList.length?(' А '+weakList.join(', ')+' зараз потребують трохи більше уваги й тренування.'):''}`;
+
+  document.getElementById('repLife').textContent =
+    `${maxSkill?('Твоя сильна сторона — «'+maxSkill.title+'» — вже допомагає тобі впевненіше діяти щодня.'):''} ${minSkill?(' А от коли потрібна «'+minSkill.title.toLowerCase()+'», тобі може бути складніше: проявити ініціативу, відстояти свою думку або взяти відповідальність за рішення.'):''}`;
+
+  document.getElementById('repZone').textContent =
+    `У ${age} років тобі дедалі частіше доводиться проявляти ${minSkill?minSkill.title.toLowerCase():'нові навички'} — і вдома, і в навчанні, і серед друзів. Регулярна практика саме цієї навички найближчим часом додасть тобі впевненості в собі.`;
+
+  document.getElementById('repRec').innerHTML =
+    `Найкращий спосіб прокачати ці навички — регулярна практика: командні задачі, обговорення, публічні виступи й реальні життєві ситуації. Саме на цьому побудований курс <b>«Майстерня лідерства» академії GoITeens</b> — він допоможе розвинути слабкі сторони, підсилити сильні й сформувати звички, які працюватимуть на твою впевненість, самостійність і успіх.`;
+}
+
+buildDots();
+</script>
+</body>
+</html>
